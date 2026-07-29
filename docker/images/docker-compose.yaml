@@ -29,8 +29,7 @@ x-flags: &penpot-flags
 x-uri: &penpot-public-uri
   PENPOT_PUBLIC_URI: http://localhost:9001
 
-x-body-size: &penpot-http-body-size
-  # Max body size
+x-body-size: &penpot-http-body-size # Max body size
   PENPOT_HTTP_SERVER_MAX_BODY_SIZE: 367001600
   # Deprecation warning: this variable is deprecated. Use PENPOT_HTTP_SERVER_MAX_BODY (defaults to 367001600)
   PENPOT_HTTP_SERVER_MAX_MULTIPART_BODY_SIZE: 367001600
@@ -78,7 +77,7 @@ services:
   #     - "443:443"
 
   penpot-frontend:
-    image: "penpotapp/frontend:${PENPOT_VERSION:-2.16}"
+    image: "penpotapp/frontend:${PENPOT_VERSION:-2.17.0}"
     restart: always
     ports:
       - 9001:8080
@@ -95,23 +94,23 @@ services:
       - penpot
 
     # labels:
-      # - "traefik.enable=true"
+    # - "traefik.enable=true"
 
-      # ## HTTPS: example of labels for the case where penpot will be exposed to the
-      # ## internet with HTTPS using traefik.
+    # ## HTTPS: example of labels for the case where penpot will be exposed to the
+    # ## internet with HTTPS using traefik.
 
-      # - "traefik.http.routers.penpot-https.rule=Host(`<DOMAIN_NAME>`)"
-      # - "traefik.http.routers.penpot-https.entrypoints=websecure"
-      # - "traefik.http.routers.penpot-https.tls.certresolver=letsencrypt"
-      # - "traefik.http.routers.penpot-https.tls=true"
+    # - "traefik.http.routers.penpot-https.rule=Host(`<DOMAIN_NAME>`)"
+    # - "traefik.http.routers.penpot-https.entrypoints=websecure"
+    # - "traefik.http.routers.penpot-https.tls.certresolver=letsencrypt"
+    # - "traefik.http.routers.penpot-https.tls=true"
 
     environment:
-      << : [*penpot-flags, *penpot-http-body-size, *penpot-public-uri]
+      <<: [*penpot-flags, *penpot-http-body-size, *penpot-public-uri]
       # Set to "true" on hosts where IPv6 is disabled at kernel boot level.
       # PENPOT_DISABLE_IPV6_LISTEN: "true"
 
   penpot-backend:
-    image: "penpotapp/backend:${PENPOT_VERSION:-2.16}"
+    image: "penpotapp/backend:${PENPOT_VERSION:-2.17.0}"
     restart: always
 
     volumes:
@@ -129,7 +128,13 @@ services:
     ## Configuration envronment variables for the backend container.
 
     environment:
-      << : [*penpot-flags, *penpot-public-uri, *penpot-http-body-size, *penpot-secret-key]
+      <<:
+        [
+          *penpot-flags,
+          *penpot-public-uri,
+          *penpot-http-body-size,
+          *penpot-secret-key,
+        ]
 
       ## Database connection parameters. Don't touch them unless you are using custom
       ## postgresql connection parameters.
@@ -180,13 +185,13 @@ services:
       PENPOT_SMTP_SSL: "false"
 
   penpot-mcp:
-    image: "penpotapp/mcp:${PENPOT_VERSION:-2.16}"
+    image: "penpotapp/mcp:${PENPOT_VERSION:-2.17.0}"
     restart: always
     networks:
       - penpot
 
   penpot-exporter:
-    image: "penpotapp/exporter:${PENPOT_VERSION:-2.16}"
+    image: "penpotapp/exporter:${PENPOT_VERSION:-2.17.0}"
     restart: always
 
     depends_on:
@@ -197,7 +202,7 @@ services:
       - penpot
 
     environment:
-      << : [*penpot-secret-key, *penpot-public-uri]
+      <<: [*penpot-secret-key, *penpot-public-uri]
       # Don't touch it; this uses an internal docker network to
       # communicate with the frontend.
       PENPOT_INTERNAL_URI: http://penpot-frontend:8080
@@ -256,7 +261,7 @@ services:
     image: sj26/mailcatcher:latest
     restart: always
     expose:
-      - '1025'
+      - "1025"
     ports:
       - "1080:1080"
     networks:
